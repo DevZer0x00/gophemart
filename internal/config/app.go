@@ -14,7 +14,7 @@ import (
 type Config struct {
 	Address              string `env:"RUN_ADDRESS"`
 	AccrualSystemAddress string `env:"ACCRUAL_SYSTEM_ADDRESS"`
-	SecretKey            string
+	JWTSecretKey         string `env:"JWT_SECRET_KEY"`
 	Database             *DatabaseConfig
 }
 
@@ -27,7 +27,7 @@ func ParseAppOptions(environment []string, arguments []string) (*Config, error) 
 	cfg := &Config{
 		Address:              ":8080",
 		AccrualSystemAddress: "localhost",
-		SecretKey:            "#52w34523523$%#%$#%RUGJ",
+		JWTSecretKey:         "",
 		Database: &DatabaseConfig{
 			URI: "user=user password=password dbname=gophemart sslmode=disable host=localhost port=5433",
 		},
@@ -37,6 +37,7 @@ func ParseAppOptions(environment []string, arguments []string) (*Config, error) 
 	fs.StringVar(&cfg.Address, "a", cfg.Address, "run server address")
 	fs.StringVar(&cfg.Database.URI, "d", cfg.Database.URI, "")
 	fs.StringVar(&cfg.AccrualSystemAddress, "r", cfg.AccrualSystemAddress, "")
+	fs.StringVar(&cfg.JWTSecretKey, "s", cfg.JWTSecretKey, "")
 
 	err := fs.Parse(arguments)
 	if err != nil {

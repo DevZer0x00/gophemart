@@ -24,7 +24,7 @@ func TestParseAppOptions(t *testing.T) {
 				Database: &DatabaseConfig{
 					URI: "user=user password=password dbname=gophemart sslmode=disable host=localhost port=5433",
 				},
-				SecretKey:            "#52w34523523$%#%$#%RUGJ",
+				JWTSecretKey:         "",
 				AccrualSystemAddress: "localhost",
 			},
 			HasError: false,
@@ -39,13 +39,15 @@ func TestParseAppOptions(t *testing.T) {
 				"localhost",
 				"-r",
 				"9",
+				"-s",
+				"#52w34523523$%#%$#%RUGJ",
 			},
 			Config: &Config{
 				Address: "8",
 				Database: &DatabaseConfig{
 					URI: "localhost",
 				},
-				SecretKey:            "#52w34523523$%#%$#%RUGJ",
+				JWTSecretKey:         "#52w34523523$%#%$#%RUGJ",
 				AccrualSystemAddress: "9",
 			},
 		},
@@ -55,6 +57,7 @@ func TestParseAppOptions(t *testing.T) {
 				"RUN_ADDRESS=127.0.0.1",
 				"DATABASE_URI=2",
 				"ACCRUAL_SYSTEM_ADDRESS=3",
+				"JWT_SECRET_KEY=#52w34523523$%#%$#%RUGJ",
 			},
 			Arguments: []string{
 				"-a",
@@ -69,7 +72,7 @@ func TestParseAppOptions(t *testing.T) {
 				Database: &DatabaseConfig{
 					URI: "2",
 				},
-				SecretKey:            "#52w34523523$%#%$#%RUGJ",
+				JWTSecretKey:         "#52w34523523$%#%$#%RUGJ",
 				AccrualSystemAddress: "3",
 			},
 		},

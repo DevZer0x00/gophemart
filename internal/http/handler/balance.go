@@ -41,8 +41,8 @@ type balanceResponse struct {
 }
 
 type withdrawRequest struct {
-	OrderNumber string  `json:"order"`
-	Sum         float64 `json:"sum"`
+	OrderNumber string  `json:"order" validate:"required,numeric,notblank,luhn"`
+	Sum         float64 `json:"sum" validate:"required,numeric,notblank,gte=0"`
 }
 
 type withdrawalsResponse struct {
@@ -54,6 +54,7 @@ type withdrawalsResponse struct {
 func NewBalanceHandler(userBalanceService BalanceService, contextUserID ContextUserID, logger *zerolog.Logger) *BalanceHandler {
 	validate := validator.New()
 	_ = validate.RegisterValidation("notblank", validators.NotBlank)
+	_ = validate.RegisterValidation("luhn", Luhn)
 
 	return &BalanceHandler{
 		userBalanceService: userBalanceService,
@@ -114,6 +115,12 @@ func (h *BalanceHandler) WithdrawBalance() http.HandlerFunc {
 			return
 		}
 
+		err = h.validate.Struct(request)
+		if err != nil {
+			ValidationError(w)
+			return
+		}
+
 		err = h.userBalanceService.WithdrawBalance(r.Context(), userID, request.OrderNumber, request.Sum)
 		if err != nil {
 			if errors.Is(err, repository.ErrNotEnoughFunds) {
@@ -122,6 +129,7 @@ func (h *BalanceHandler) WithdrawBalance() http.HandlerFunc {
 			}
 
 			InternalError(w, h.logger, "withdraw balance", err)
+			return
 		}
 
 		w.WriteHeader(http.StatusOK)

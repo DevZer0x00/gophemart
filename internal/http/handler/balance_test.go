@@ -47,13 +47,13 @@ func TestBalanceHandlerWithdrawBalance(t *testing.T) {
 	}{
 		{
 			name:                 "not enough balance",
-			body:                 `{"order" : "234234234", "sum": 10.34}`,
+			body:                 `{"order" : "5498123453", "sum": 10.34}`,
 			err:                  repository.ErrNotEnoughFunds,
 			expectedResponseCode: http.StatusPaymentRequired,
 		},
 		{
 			name:                 "success",
-			body:                 `{"order" : "234234234", "sum": 10.34}`,
+			body:                 `{"order" : "5498123453", "sum": 10.34}`,
 			err:                  nil,
 			expectedResponseCode: http.StatusOK,
 		},

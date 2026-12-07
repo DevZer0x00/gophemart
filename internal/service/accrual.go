@@ -217,6 +217,4 @@ func (s *AccrualService) processApiClientStatus(ctx context.Context, tx *sql.Tx,
 	default:
 		return fmt.Errorf("unknown status %s", status.Status)
 	}
-
-	return nil
 }

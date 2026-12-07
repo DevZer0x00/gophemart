@@ -33,11 +33,15 @@ func RunServer(ctx context.Context, listener net.Listener, cfg *config.Config, l
 		return err
 	}
 
+	if cfg.JWTSecretKey == "" {
+		return errors.New("missing jwt secret key")
+	}
+
 	pgxRetryableHelper := helper.NewPGXRetryableHelper(logger)
 
 	userRepository := repository.NewUserRepository(db, logger, pgxRetryableHelper)
-	hasherService := service.NewHasherService(cfg.SecretKey)
-	tokenGenerator := service.NewJwtTokenService(cfg.SecretKey)
+	hasherService := service.NewHasherService(cfg.JWTSecretKey)
+	tokenGenerator := service.NewJwtTokenService(cfg.JWTSecretKey)
 	userAuthService := service.NewUserAuthService(userRepository, hasherService, tokenGenerator)
 
 	userOrderRepository := repository.NewOrderRepository(db, logger, pgxRetryableHelper)

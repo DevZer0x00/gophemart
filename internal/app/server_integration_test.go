@@ -78,7 +78,7 @@ func TestFlow(t *testing.T) {
 	//------------------ Start gophemart service -----------------------//
 	cfg := &config.Config{
 		AccrualSystemAddress: accrualServer.URL,
-		SecretKey:            "rgserhwerhwerhweh",
+		JWTSecretKey:         "rgserhwerhwerhweh",
 		Database: &config.DatabaseConfig{
 			URI: dsn,
 		},
