@@ -15,6 +15,7 @@ type Config struct {
 	Address              string `env:"RUN_ADDRESS"`
 	AccrualSystemAddress string `env:"ACCRUAL_SYSTEM_ADDRESS"`
 	JWTSecretKey         string `env:"JWT_SECRET_KEY"`
+	HashSecretKey        string `env:"HASH_SECRET_KEY"`
 	Database             *DatabaseConfig
 }
 
@@ -28,6 +29,7 @@ func ParseAppOptions(environment []string, arguments []string) (*Config, error) 
 		Address:              ":8080",
 		AccrualSystemAddress: "localhost",
 		JWTSecretKey:         "",
+		HashSecretKey:        "",
 		Database: &DatabaseConfig{
 			URI: "user=user password=password dbname=gophemart sslmode=disable host=localhost port=5433",
 		},
@@ -38,6 +40,7 @@ func ParseAppOptions(environment []string, arguments []string) (*Config, error) 
 	fs.StringVar(&cfg.Database.URI, "d", cfg.Database.URI, "")
 	fs.StringVar(&cfg.AccrualSystemAddress, "r", cfg.AccrualSystemAddress, "")
 	fs.StringVar(&cfg.JWTSecretKey, "s", cfg.JWTSecretKey, "")
+	fs.StringVar(&cfg.HashSecretKey, "h", cfg.HashSecretKey, "")
 
 	err := fs.Parse(arguments)
 	if err != nil {

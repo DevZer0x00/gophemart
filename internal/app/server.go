@@ -24,6 +24,14 @@ import (
 func RunServer(ctx context.Context, listener net.Listener, cfg *config.Config, logger *zerolog.Logger) error {
 	logger.Info().Msg("starting server")
 
+	if cfg.JWTSecretKey == "" {
+		return errors.New("missing jwt secret key")
+	}
+
+	if cfg.HashSecretKey == "" {
+		return errors.New("missing hash secret key")
+	}
+
 	db, err := sql.Open("pgx", cfg.Database.URI)
 	if err != nil {
 		return err
@@ -33,15 +41,11 @@ func RunServer(ctx context.Context, listener net.Listener, cfg *config.Config, l
 		return err
 	}
 
-	if cfg.JWTSecretKey == "" {
-		return errors.New("missing jwt secret key")
-	}
-
 	pgxRetryableHelper := helper.NewPGXRetryableHelper(logger)
 
 	userRepository := repository.NewUserRepository(db, logger, pgxRetryableHelper)
 	hasherService := service.NewHasherService(cfg.JWTSecretKey)
-	tokenGenerator := service.NewJwtTokenService(cfg.JWTSecretKey)
+	tokenGenerator := service.NewJwtTokenService(cfg.HashSecretKey)
 	userAuthService := service.NewUserAuthService(userRepository, hasherService, tokenGenerator)
 
 	userOrderRepository := repository.NewOrderRepository(db, logger, pgxRetryableHelper)
@@ -49,9 +53,14 @@ func RunServer(ctx context.Context, listener net.Listener, cfg *config.Config, l
 
 	userBalanceService := service.NewUserBalanceService(db, userRepository, userOrderRepository)
 
-	client := resty.New().SetBaseURL(cfg.AccrualSystemAddress).SetDebug(true).SetDebugLogFormatter(resty.DebugLogJSONFormatter)
-	accrualApiClient := api.NewAccrualClient(client, logger)
-	accrualService := service.NewAccrualService(db, accrualApiClient, userOrderService, userBalanceService, logger)
+	client := resty.
+		New().
+		SetTimeout(1 * time.Second).
+		SetBaseURL(cfg.AccrualSystemAddress).
+		SetDebug(true).
+		SetDebugLogFormatter(resty.DebugLogJSONFormatter)
+	accrualAPIClient := api.NewAccrualClient(client, logger)
+	accrualService := service.NewAccrualService(db, accrualAPIClient, userOrderService, userBalanceService, logger)
 
 	routes := router.NewRouter(&router.NewRouterParams{
 		Logger:             logger,
@@ -72,13 +81,17 @@ func RunServer(ctx context.Context, listener net.Listener, cfg *config.Config, l
 		}
 	}()
 
+	accrualServiceDoneCh := make(chan struct{})
+
 	go func() {
-		accrualService.Run(ctx)
+		accrualService.Run(ctx, accrualServiceDoneCh)
 	}()
 
 	for {
 		select {
 		case <-ctx.Done():
+			<-accrualServiceDoneCh
+
 			shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer shutdownCancel()
 

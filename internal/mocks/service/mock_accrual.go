@@ -17,32 +17,32 @@ import (
 	gomock "go.uber.org/mock/gomock"
 )
 
-// MockAccrualApiClient is a mock of AccrualApiClient interface.
-type MockAccrualApiClient struct {
+// MockAccrualAPIClient is a mock of AccrualAPIClient interface.
+type MockAccrualAPIClient struct {
 	ctrl     *gomock.Controller
-	recorder *MockAccrualApiClientMockRecorder
+	recorder *MockAccrualAPIClientMockRecorder
 	isgomock struct{}
 }
 
-// MockAccrualApiClientMockRecorder is the mock recorder for MockAccrualApiClient.
-type MockAccrualApiClientMockRecorder struct {
-	mock *MockAccrualApiClient
+// MockAccrualAPIClientMockRecorder is the mock recorder for MockAccrualAPIClient.
+type MockAccrualAPIClientMockRecorder struct {
+	mock *MockAccrualAPIClient
 }
 
-// NewMockAccrualApiClient creates a new mock instance.
-func NewMockAccrualApiClient(ctrl *gomock.Controller) *MockAccrualApiClient {
-	mock := &MockAccrualApiClient{ctrl: ctrl}
-	mock.recorder = &MockAccrualApiClientMockRecorder{mock}
+// NewMockAccrualAPIClient creates a new mock instance.
+func NewMockAccrualAPIClient(ctrl *gomock.Controller) *MockAccrualAPIClient {
+	mock := &MockAccrualAPIClient{ctrl: ctrl}
+	mock.recorder = &MockAccrualAPIClientMockRecorder{mock}
 	return mock
 }
 
 // EXPECT returns an object that allows the caller to indicate expected use.
-func (m *MockAccrualApiClient) EXPECT() *MockAccrualApiClientMockRecorder {
+func (m *MockAccrualAPIClient) EXPECT() *MockAccrualAPIClientMockRecorder {
 	return m.recorder
 }
 
 // GetStatus mocks base method.
-func (m *MockAccrualApiClient) GetStatus(ctx context.Context, orderNumber string) (*service.AccrualStatusResponse, error) {
+func (m *MockAccrualAPIClient) GetStatus(ctx context.Context, orderNumber string) (*service.AccrualStatusResponse, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetStatus", ctx, orderNumber)
 	ret0, _ := ret[0].(*service.AccrualStatusResponse)
@@ -51,7 +51,7 @@ func (m *MockAccrualApiClient) GetStatus(ctx context.Context, orderNumber string
 }
 
 // GetStatus indicates an expected call of GetStatus.
-func (mr *MockAccrualApiClientMockRecorder) GetStatus(ctx, orderNumber any) *gomock.Call {
+func (mr *MockAccrualAPIClientMockRecorder) GetStatus(ctx, orderNumber any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetStatus", reflect.TypeOf((*MockAccrualApiClient)(nil).GetStatus), ctx, orderNumber)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetStatus", reflect.TypeOf((*MockAccrualAPIClient)(nil).GetStatus), ctx, orderNumber)
 }

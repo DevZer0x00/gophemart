@@ -132,6 +132,21 @@ func (mr *MockUserOrderRepositoryMockRecorder) FindByNumber(ctx, number any) *go
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindByNumber", reflect.TypeOf((*MockUserOrderRepository)(nil).FindByNumber), ctx, number)
 }
 
+// FindUserWithdrawByNumber mocks base method.
+func (m *MockUserOrderRepository) FindUserWithdrawByNumber(ctx context.Context, userID uint64, number string) (*model.OrderWithdraw, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "FindUserWithdrawByNumber", ctx, userID, number)
+	ret0, _ := ret[0].(*model.OrderWithdraw)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// FindUserWithdrawByNumber indicates an expected call of FindUserWithdrawByNumber.
+func (mr *MockUserOrderRepositoryMockRecorder) FindUserWithdrawByNumber(ctx, userID, number any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindUserWithdrawByNumber", reflect.TypeOf((*MockUserOrderRepository)(nil).FindUserWithdrawByNumber), ctx, userID, number)
+}
+
 // UpdateAccrualStatus mocks base method.
 func (m *MockUserOrderRepository) UpdateAccrualStatus(ctx context.Context, tx *sql.Tx, number string, status model.OrderStatus, amount float64) (*model.Order, error) {
 	m.ctrl.T.Helper()

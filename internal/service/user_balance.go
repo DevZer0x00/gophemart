@@ -3,11 +3,15 @@ package service
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
+	"gophemart/internal/helper"
 	"gophemart/internal/model"
 )
 
-var ()
+var (
+	ErrBadInput = errors.New("bad input")
+)
 
 // UserBalanceService сервис управления балансом пользователя
 type UserBalanceService struct {
@@ -44,6 +48,21 @@ func (s *UserBalanceService) WithdrawBalance(
 	orderNumber string,
 	sum float64,
 ) error {
+	if sum <= 0 || !helper.LuhnCheck(orderNumber) {
+		return ErrBadInput
+	}
+
+	withdrawn, err := s.orderRepo.FindUserWithdrawByNumber(ctx, userID, orderNumber)
+	if err != nil && !helper.IsNoRows(err) {
+		return err
+	}
+
+	if withdrawn != nil {
+		if withdrawn.Sum == model.Money(sum) {
+			return nil
+		}
+	}
+
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err

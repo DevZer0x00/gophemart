@@ -21,8 +21,6 @@ func CreateNewUser(username string, passwordHash string) *User {
 	return &User{
 		Username:     username,
 		PasswordHash: passwordHash,
-		Balance:      0,
-		Withdrawn:    0,
 		CreatedAt:    time.Now(),
 	}
 }

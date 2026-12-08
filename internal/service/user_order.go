@@ -19,6 +19,7 @@ var (
 type UserOrderRepository interface {
 	CreateNew(ctx context.Context, userID uint64, number string) (*model.Order, error)
 	CreateNewWithdraw(ctx context.Context, tx *sql.Tx, userID uint64, number string, sum float64) (*model.OrderWithdraw, error)
+	FindUserWithdrawByNumber(ctx context.Context, userID uint64, number string) (*model.OrderWithdraw, error)
 	FindByNumber(ctx context.Context, number string) (*model.Order, error)
 	FindAllByUser(ctx context.Context, userID uint64) ([]*model.Order, error)
 	FindAllByStatus(ctx context.Context, statuses []model.OrderStatus) ([]*model.Order, error)

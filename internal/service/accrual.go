@@ -44,7 +44,7 @@ type AccrualStatusResponse struct {
 	Amount float64            `json:"accrual"`
 }
 
-type AccrualApiClient interface {
+type AccrualAPIClient interface {
 	GetStatus(ctx context.Context, orderNumber string) (*AccrualStatusResponse, error)
 }
 
@@ -55,7 +55,7 @@ type workerResult struct {
 
 type AccrualService struct {
 	db             *sql.DB
-	apiClient      AccrualApiClient
+	apiClient      AccrualAPIClient
 	orderService   *UserOrderService
 	balanceService *UserBalanceService
 	logger         *zerolog.Logger
@@ -63,7 +63,7 @@ type AccrualService struct {
 
 func NewAccrualService(
 	db *sql.DB,
-	apiClient AccrualApiClient,
+	apiClient AccrualAPIClient,
 	orderService *UserOrderService,
 	balanceService *UserBalanceService,
 	logger *zerolog.Logger,
@@ -77,7 +77,7 @@ func NewAccrualService(
 	}
 }
 
-func (s *AccrualService) Run(ctx context.Context) {
+func (s *AccrualService) Run(ctx context.Context, done chan<- struct{}) {
 	maxWorkerCount := runtime.NumCPU()
 
 	wg := &sync.WaitGroup{}
@@ -109,13 +109,15 @@ func (s *AccrualService) Run(ctx context.Context) {
 			workerCount := min(maxWorkerCount, len(orderNumbers))
 
 			for batch := range slices.Chunk(orderNumbers, workerCount) {
+				workerCtx, cancelFunc := context.WithTimeout(context.Background(), 5*time.Second)
+
 				toProcessChan := make(chan string, len(batch))
 				resultChan := make(chan *workerResult, len(batch))
 
 				workersGroup := &sync.WaitGroup{}
 				for _, orderNumber := range batch {
 					workersGroup.Go(func() {
-						s.worker(ctx, toProcessChan, resultChan)
+						s.worker(workerCtx, toProcessChan, resultChan)
 					})
 
 					toProcessChan <- orderNumber
@@ -140,11 +142,13 @@ func (s *AccrualService) Run(ctx context.Context) {
 				}
 
 				ticker.Reset(maxWait)
+				cancelFunc()
 			}
 		}
 	})
 
 	wg.Wait()
+	done <- struct{}{}
 }
 
 func (s *AccrualService) worker(ctx context.Context, orderChan <-chan string, resultChan chan<- *workerResult) {
@@ -170,7 +174,7 @@ func (s *AccrualService) worker(ctx context.Context, orderChan <-chan string, re
 				return
 			}
 
-			err = s.processApiClientStatus(ctx, tx, status)
+			err = s.processAPIClientStatus(ctx, tx, status)
 			if err != nil {
 				err2 := tx.Rollback()
 				if err2 != nil {
@@ -197,7 +201,7 @@ func (s *AccrualService) worker(ctx context.Context, orderChan <-chan string, re
 	}
 }
 
-func (s *AccrualService) processApiClientStatus(ctx context.Context, tx *sql.Tx, status *AccrualStatusResponse) error {
+func (s *AccrualService) processAPIClientStatus(ctx context.Context, tx *sql.Tx, status *AccrualStatusResponse) error {
 	switch status.Status {
 	case AccrualStatusRegistered:
 		fallthrough

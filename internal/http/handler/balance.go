@@ -8,6 +8,7 @@ import (
 	"errors"
 	"gophemart/internal/model"
 	"gophemart/internal/repository"
+	"gophemart/internal/service"
 	"io"
 	"net/http"
 	"time"
@@ -125,6 +126,11 @@ func (h *BalanceHandler) WithdrawBalance() http.HandlerFunc {
 		if err != nil {
 			if errors.Is(err, repository.ErrNotEnoughFunds) {
 				PaymentRequired(w)
+				return
+			}
+
+			if errors.Is(err, service.ErrBadInput) {
+				ValidationError(w)
 				return
 			}
 

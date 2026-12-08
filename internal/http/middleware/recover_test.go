@@ -2,7 +2,6 @@ package middleware
 
 import (
 	"bytes"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -16,9 +15,7 @@ func TestRecoverMiddleware(t *testing.T) {
 	logger := zerolog.New(buffer)
 
 	middleware := RecoverMiddleware(&logger)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var z *int
-
-		fmt.Println(*z)
+		panic("panic panic panic")
 	}))
 
 	request := httptest.NewRequest(http.MethodGet, "/panic", nil)

@@ -79,6 +79,7 @@ func TestFlow(t *testing.T) {
 	cfg := &config.Config{
 		AccrualSystemAddress: accrualServer.URL,
 		JWTSecretKey:         "rgserhwerhwerhweh",
+		HashSecretKey:        "rgserhwerhwerhweh",
 		Database: &config.DatabaseConfig{
 			URI: dsn,
 		},
@@ -91,14 +92,15 @@ func TestFlow(t *testing.T) {
 	wg := &sync.WaitGroup{}
 
 	wg.Go(func() {
-		_ = RunServer(ctx, listener, cfg, &logger)
+		err := RunServer(ctx, listener, cfg, &logger)
+		require.NoError(t, err)
 	})
 	//------------------------------------------------------------------//
 
 	port := listener.Addr().(*net.TCPAddr).Port
 	serverUrl := fmt.Sprintf("http://localhost:%d", port)
 
-	client := resty.New().SetBaseURL(serverUrl)
+	client := resty.New().SetTimeout(100 * time.Millisecond).SetBaseURL(serverUrl)
 
 	// login non registered
 	response, err := client.
@@ -189,6 +191,14 @@ func TestFlow(t *testing.T) {
 	assert.Equal(t, 0.0, balance.Withdrawn)
 
 	// withdraw
+	response, err = client.
+		R().
+		SetBody(`{"order" : "0838637940", "sum": 10.12}`).
+		Post("/api/user/balance/withdraw")
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusOK, response.StatusCode())
+
+	// withdraw same
 	response, err = client.
 		R().
 		SetBody(`{"order" : "0838637940", "sum": 10.12}`).

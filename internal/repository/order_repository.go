@@ -176,6 +176,31 @@ func (rep *OrderRepository) CreateNewWithdraw(
 	return orderWithdraw, err
 }
 
+func (rep *OrderRepository) FindUserWithdrawByNumber(ctx context.Context, userID uint64, number string) (*model.OrderWithdraw, error) {
+	withdraw := &model.OrderWithdraw{}
+
+	err := rep.retryableHelper.Run(ctx, func() error {
+		row := rep.db.QueryRowContext(
+			ctx,
+			`SELECT user_id, number, sum, created_at 
+					FROM order_withdraw
+					WHERE user_id = $1 AND number = $2
+					ORDER BY created_at DESC`,
+			userID,
+			number,
+		)
+
+		err := row.Scan(&withdraw.UserID, &withdraw.Number, &withdraw.Sum, &withdraw.CreatedAt)
+		if err != nil {
+			return err
+		}
+
+		return nil
+	})
+
+	return withdraw, err
+}
+
 // FindAllWithdrawByUser возвращает все заказы указанного пользователя
 func (rep *OrderRepository) FindAllWithdrawByUser(ctx context.Context, userID uint64) ([]*model.OrderWithdraw, error) {
 	withdrawals := make([]*model.OrderWithdraw, 0)
