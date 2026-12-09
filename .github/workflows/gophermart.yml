@@ -59,6 +59,11 @@ jobs:
           (cd cmd/gophermart && go build -buildvcs=false -o gophermart)
           (cd cmd/accrual && chmod +x accrual_linux_amd64)
 
+      - name: Generate secrets
+        run: |
+          echo "JWT_SECRET_KEY=$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20)" >> $GITHUB_ENV
+          echo "HASH_SECRET_KEY=$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 20)" >> $GITHUB_ENV
+
       - name: Test
         run: |
           gophermarttest \
